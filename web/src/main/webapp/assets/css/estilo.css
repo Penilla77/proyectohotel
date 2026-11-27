@@ -1,0 +1,55 @@
+/* Bootstrap 6 con la paleta del hotel (verde y crema). */
+:root {
+  --bs-bg-body: light-dark(#f6f1e4, #10231d);
+  --bs-bg-1: light-dark(#fffdf7, #17463a);
+  --bs-bg-2: light-dark(#efe8d3, #1f5c4a);
+  --bs-bg-3: light-dark(#e2dac2, #2a6f5a);
+  --bs-fg-body: light-dark(#1f2a24, #f1ece0);
+  --bs-fg-1: light-dark(#34413a, #e3ddcc);
+  --bs-fg-2: light-dark(#566052, #c3cfc4);
+  --bs-border-color: light-dark(#d6cfba, #2d6a56);
+  --bs-primary-base: #1f5c4a;
+  --bs-primary-bg: #1f5c4a;
+  --bs-primary-fg: light-dark(#1f5c4a, #8fd1b5);
+  --bs-primary-fg-emphasis: light-dark(#17463a, #cfe9dc);
+  --bs-primary-bg-subtle: light-dark(#d6e6dc, #17463a);
+  --bs-primary-bg-muted: light-dark(#bcd5c7, #1f5c4a);
+  --bs-primary-border: light-dark(#9cc2ae, #3b8069);
+  --bs-primary-focus-ring: light-dark(#6fa58f, #8fd1b5);
+  --bs-primary-contrast: #fff;
+  --bs-radius-4: .25rem; --bs-radius-5: .25rem; --bs-radius-6: .25rem;
+  --bs-radius-7: .25rem; --bs-radius-8: .25rem; --bs-radius-9: .25rem;
+}
+header.navbar { background-color: var(--bs-bg-1); }
+.card { --bs-card-bg: var(--bs-bg-1); --bs-card-cap-bg: var(--bs-bg-2); }
+.table { --bs-table-bg: transparent; }
+.bi { display: inline-block; }
+@media (min-width: 768px) {
+  .sidebar { min-height: calc(100vh - 56px); }
+  .sidebar .md\:drawer { position: sticky; top: 56px; height: calc(100vh - 56px); }
+}
+.sidebar .nav-link { display: flex; justify-content: flex-start; text-align: left; width: 100%; border-radius: 0; font-size: .9rem; font-weight: 500; padding: .5rem 1rem; }
+.sidebar .nav-link.active { box-shadow: inset 3px 0 0 var(--bs-primary-fg); }
+.sidebar-heading { font-size: .75rem; font-weight: 600; letter-spacing: .08em; }
+.navbar-brand { padding-top: .75rem; padding-bottom: .75rem; }
+.saltar { position: absolute; left: .5rem; top: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; }
+.table-seleccionable tbody tr { cursor: pointer; }
+.tabla-scroll { max-height: 420px; overflow: auto; }
+.tabla-scroll thead th { position: sticky; top: 0; z-index: 1; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.panel-form { width: 620px; max-width: 100vw; }
+pre.factura { background: #fff; color: #212529; border: 1px dashed #adb5bd; padding: 1rem; font-family: Consolas, "Courier New", monospace; font-size: .85rem; line-height: 1.45; margin: 0; white-space: pre; overflow-x: auto; }
+.bloqueado { color: var(--bs-fg-2); }
+main h1 { font-weight: 600; letter-spacing: -.01em; }
+.card-header h2 { font-size: 1rem; font-weight: 600; }
+.card-body .text-uppercase { letter-spacing: .06em; font-weight: 600; }
+.badge { --bs-badge-font-size: .8125rem; --bs-badge-padding-x: .65em; }
+.card-body > .badge { align-self: flex-start; }
+.table { --bs-table-cell-padding-y: .7rem; --bs-table-cell-padding-x: .9rem; }
+.table thead th { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--bs-fg-2); background: var(--bs-bg-2); white-space: nowrap; }
+.panel-form .form-field { align-self: start; }
+.badge.badge-outline.theme-success { color: #1b6140; }
+.badge.badge-outline.theme-danger { color: #9a362a; }
+.badge.badge-outline.theme-warning { color: #7d520d; }
+.badge.badge-outline.theme-secondary { color: #505356; }
+.badge.badge-outline.theme-info { color: #2a5877; }
