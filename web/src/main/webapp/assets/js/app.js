@@ -1,5 +1,4 @@
-/* Comportamiento visual del sistema de hotel.
-   Todo ocurre en el navegador con datos de ejemplo: todavía no se conecta a la base de datos. */
+/* Comportamiento de las páginas del hotel. Los datos y las reglas están en el servidor (servlets y clases de src/mundo). */
 
 /* Bootstrap 6 se entrega como módulo ES, por eso se importa desde el CDN (no hay variable global "bootstrap"). */
 import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js').then(function (bootstrap) {
@@ -26,6 +25,12 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
     el.addEventListener('hidden.bs.toast', function () { el.remove(); });
     t.show();
   }
+
+  /* Avisos que dejó el servidor para esta página */
+  document.querySelectorAll('[data-aviso]').forEach(function (el) {
+    aviso(el.textContent, el.dataset.tipo);
+    el.remove();
+  });
 
   /* ---------- Tablas: buscar ---------- */
   document.querySelectorAll('[data-filtro]').forEach(function (input) {
@@ -90,17 +95,12 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
     panel.addEventListener('hidden.bs.drawer', function () { marcar(null); });
 
     form.addEventListener('submit', function (e) {
-      e.preventDefault();
       if (!form.checkValidity()) {
-        
+        e.preventDefault();
         aviso('Revisa los campos marcados en rojo.', 'warning');
         var mal = form.querySelector(':invalid');
         if (mal) { mal.focus(); }
-        return;
       }
-      var accion = e.submitter && e.submitter.dataset.accion;
-      aviso(accion === 'modificar' ? 'Registro modificado.' : 'Registro guardado.', 'success');
-      oc.hide();
     });
     form.addEventListener('reset', function () { setTimeout(function () { form.dispatchEvent(new Event('hotel:vaciado')); }, 0); });
 
@@ -115,8 +115,9 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
         oc.hide();
       });
       document.getElementById('confirmarEliminar').addEventListener('click', function () {
-        bootstrap.Dialog.getInstance(modalEliminar).hide();
-        aviso('Registro eliminado.', 'success');
+        var formEliminar = document.getElementById('formEliminar');
+        formEliminar.elements.id.value = form.elements.id.value;
+        formEliminar.submit();
       });
     }
   }
@@ -230,22 +231,30 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
       cantidad.classList.remove('is-invalid');
       var existente = items.filter(function (it) { return it.nombre === op.dataset.nombre; })[0];
       if (existente) { existente.cant += cant; }
-      else { items.push({ nombre: op.dataset.nombre, cant: cant, precio: parseInt(op.dataset.precio, 10), iva: parseInt(op.dataset.iva, 10) }); }
+      else { items.push({ id: parseInt(op.value, 10), nombre: op.dataset.nombre, cant: cant, precio: parseInt(op.dataset.precio, 10), iva: parseInt(op.dataset.iva, 10) }); }
       cantidad.value = '';
       pintarResumen();
     });
 
     formVenta.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!formVenta.checkValidity()) { aviso('Revisa los campos marcados en rojo.', 'warning'); return; }
-      if (cuentaCargada) {
-        aviso('Cuenta actualizada. Se cobra en el checkout.', 'success');
-      } else if (items.length === 0) {
-        aviso('Agrega al menos un producto a la venta.', 'warning');
-      } else {
-        aviso('Venta guardada y factura generada.', 'success');
-        items = []; pintarResumen();
+      if (!formVenta.checkValidity()) {
+        e.preventDefault();
+        aviso('Revisa los campos marcados en rojo.', 'warning');
+        return;
       }
+      if (!cuentaCargada && items.length === 0) {
+        e.preventDefault();
+        aviso('Agrega al menos un producto a la venta.', 'warning');
+        return;
+      }
+      formVenta.querySelectorAll('input[name=item]').forEach(function (campo) { campo.remove(); });
+      items.forEach(function (it) {
+        var campo = document.createElement('input');
+        campo.type = 'hidden';
+        campo.name = 'item';
+        campo.value = it.id + ':' + it.cant;
+        formVenta.appendChild(campo);
+      });
     });
     clienteCambio();
   }
@@ -254,19 +263,7 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
   var tablaCuentas = document.getElementById('tablaCuentas');
   if (tablaCuentas) {
     var cuentaActual = null;
-    var lineasActual = [];
     var btnCheckout = document.getElementById('btnCheckout');
-
-    function calcular(lineas) {
-      var r = { exento: 0, iva5: 0, iva19: 0, total: 0 };
-      lineas.forEach(function (l) {
-        var base = l.precio * l.cant;
-        if (l.iva === 0) { r.exento += base; r.total += base; }
-        if (l.iva === 5) { r.iva5 += base * 0.05; r.total += base * 1.05; }
-        if (l.iva === 19) { r.iva19 += base * 0.19; r.total += base * 1.19; }
-      });
-      return r;
-    }
 
     tablaCuentas.querySelectorAll('tbody tr[data-cuenta]').forEach(function (tr) {
       function elegirCuenta() {
@@ -274,10 +271,9 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
         tr.classList.add('table-active');
         tr.setAttribute('aria-current', 'true');
         cuentaActual = tr;
-        lineasActual = JSON.parse(tr.dataset.lineas);
         var cuerpo = document.querySelector('#tablaDetalle tbody');
         cuerpo.innerHTML = '';
-        lineasActual.forEach(function (l) {
+        JSON.parse(tr.dataset.lineas).forEach(function (l) {
           var fila = document.createElement('tr');
           fila.innerHTML = '<td></td><td class="num"></td><td class="num"></td><td></td><td class="num"></td>';
           fila.children[0].textContent = l.nombre;
@@ -288,7 +284,7 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
           cuerpo.appendChild(fila);
         });
         document.getElementById('detalleVacio').hidden = true;
-        document.getElementById('totalEstimado').textContent = dinero(calcular(lineasActual).total);
+        document.getElementById('totalEstimado').textContent = dinero(Number(tr.dataset.total));
         document.getElementById('tituloDetalle').textContent = 'Detalle de la cuenta ' + tr.dataset.cuenta + ' · ' + tr.dataset.cliente;
         btnCheckout.hidden = false;
       }
@@ -298,39 +294,16 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
 
     btnCheckout.addEventListener('click', function () {
       document.getElementById('checkoutTexto').textContent = '¿Hacer el checkout de la cuenta ' + cuentaActual.dataset.cuenta + '? Se cobra ' +
-        dinero(calcular(lineasActual).total) + ' y la habitación ' + cuentaActual.dataset.habitacion + ' queda libre.';
+        dinero(Number(cuentaActual.dataset.total)) + ' y la habitación ' + cuentaActual.dataset.habitacion + ' queda libre.';
+      document.getElementById('checkoutId').value = cuentaActual.dataset.cuenta;
       bootstrap.Dialog.getOrCreateInstance(document.getElementById('modalCheckout')).show();
     });
 
-    function rellenar(texto, ancho, derecha) { return derecha ? String(texto).padStart(ancho) : String(texto).padEnd(ancho); }
-
-    document.getElementById('confirmarCheckout').addEventListener('click', function () {
-      var pago = document.getElementById('pago').value;
-      var r = calcular(lineasActual);
-      var numero = document.getElementById('siguienteFactura').value;
-      var ahora = new Date();
-      var fecha = ahora.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
-        ahora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false });
-      var t = 'FACTURA No. ' + numero + '\nFecha:   ' + fecha + '\nCliente: ' + cuentaActual.dataset.cliente + '\nPago:    ' + pago + '\n\n';
-      t += rellenar('Detalle', 24) + ' ' + rellenar('Cant.', 6, true) + ' ' + rellenar('Precio', 12, true) + ' ' + rellenar('Subtotal', 14, true) + '\n';
-      lineasActual.forEach(function (l) {
-        t += rellenar(l.nombre, 24) + ' ' + rellenar(l.cant, 6, true) + ' ' + rellenar(dinero(l.precio), 12, true) + ' ' + rellenar(dinero(l.precio * l.cant), 14, true) + '\n';
-      });
-      t += '\n' + rellenar('Exento', 44) + ' ' + rellenar(dinero(r.exento), 14, true) + '\n' +
-        rellenar('IVA 5%', 44) + ' ' + rellenar(dinero(r.iva5), 14, true) + '\n' +
-        rellenar('IVA 19%', 44) + ' ' + rellenar(dinero(r.iva19), 14, true) + '\n' +
-        rellenar('TOTAL', 44) + ' ' + rellenar(dinero(r.total), 14, true) + '\n';
-      document.getElementById('textoFactura').textContent = t;
-      bootstrap.Dialog.getInstance(document.getElementById('modalCheckout')).hide();
-      cuentaActual.remove();
-      document.querySelector('#tablaDetalle tbody').innerHTML = '';
-      document.getElementById('detalleVacio').hidden = false;
-      document.getElementById('totalEstimado').textContent = dinero(0);
-      document.getElementById('tituloDetalle').textContent = 'Detalle de la cuenta seleccionada';
-      btnCheckout.hidden = true;
-      bootstrap.Dialog.getOrCreateInstance(document.getElementById('modalFactura')).show();
-      aviso('Checkout hecho: la cuenta se cerró y la factura quedó en el historial.', 'success');
-    });
+    /* Después del checkout el servidor deja la factura lista para mostrarla */
+    var modalFactura = document.getElementById('modalFactura');
+    if (modalFactura && modalFactura.dataset.abrir) {
+      bootstrap.Dialog.getOrCreateInstance(modalFactura).show();
+    }
   }
 
   /* ---------- Historial de facturas ---------- */
@@ -355,7 +328,7 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
       document.querySelectorAll('.reporte').forEach(function (el) { el.hidden = el.dataset.rep !== selReporte.value; });
     }
     selReporte.addEventListener('change', mostrarReporte);
-    document.getElementById('btnActualizar').addEventListener('click', function () { aviso('Reporte actualizado.', 'info'); });
+    document.getElementById('btnActualizar').addEventListener('click', function () { window.location.href = 'reportes?rep=' + selReporte.value; });
     mostrarReporte();
   }
 });

@@ -7,8 +7,39 @@
     <display-name>Hotel</display-name>
 
     <request-character-encoding>UTF-8</request-character-encoding>
+    <response-character-encoding>UTF-8</response-character-encoding>
 
-    <welcome-file-list>
-        <welcome-file>index.jsp</welcome-file>
-    </welcome-file-list>
+    <filter>
+        <filter-name>seguridad</filter-name>
+        <filter-class>hotelweb.FiltroSeguridad</filter-class>
+    </filter>
+    <filter>
+        <filter-name>sesion</filter-name>
+        <filter-class>hotelweb.FiltroSesion</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>seguridad</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>sesion</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/vistas/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/vistas/error.jsp</location>
+    </error-page>
 </web-app>

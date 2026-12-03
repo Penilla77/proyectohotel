@@ -1,12 +1,19 @@
 # Hotel web (JSP + Bootstrap 6)
 
-Las pantallas del hotel en JSP. Todavía **no se conectan a la base de datos**: los datos que se ven son de ejemplo.
+Las pantallas del hotel en JSP, conectadas a la base de datos MySQL `hotel`, con inicio de sesión. Usa las mismas clases de `../src/mundo` que la aplicación de escritorio (`Operaciones*`, `Hotel`, `Reportes`), así que las reglas del hotel son las mismas.
+
+## Antes de correrlo
+
+1. Encender **MySQL** en XAMPP (el mismo `hotel` de la aplicación de escritorio: usuario `root`, sin clave, puerto 3306; está en `src/mundo/ConexionBD.java`).
+2. La base necesita la tabla `usuario`:
+   - Si todavía no tienes la base `hotel`: `mysql -uroot --default-character-set=utf8mb4 < sql/hotel.sql` (ya la trae).
+   - Si ya la tienes (con datos): `mysql -uroot --default-character-set=utf8mb4 hotel < sql/usuario.sql` (solo agrega la tabla y no toca lo demás).
 
 ## Cómo correrlo (NetBeans + Apache Tomcat 11)
 
 1. Descargar Tomcat 11 (https://tomcat.apache.org/download-11.cgi) y extraerlo en una carpeta fija.
 2. En NetBeans: **Tools > Servers > Add Server > Apache Tomcat or TomEE**, elegir esa carpeta y poner un usuario y contraseña (con "Create user if it does not exist" marcado). Si NetBeans pide activar Java Web, aceptar.
-3. **File > Open Project** y abrir esta carpeta (`web`).
+3. **File > Open Project** y abrir esta carpeta (`web`). La primera vez Maven descarga las librerías (necesita internet).
 4. Clic derecho en el proyecto > **Run**. Si pregunta por el servidor, elegir Tomcat.
 
 Queda en http://localhost:8080/hotel/
@@ -14,28 +21,30 @@ Queda en http://localhost:8080/hotel/
 - Si la ventana de **Run** no muestra ningún servidor, elegirlo en **File > Project Properties > Run > Server**.
 - Si dice que el puerto 8080 está en uso, detener el Tomcat de XAMPP (u otro programa que use ese puerto).
 
-Necesita internet porque Bootstrap se carga desde un CDN.
+## Inicio de sesión
+
+- La primera vez que se abre (la tabla `usuario` vacía) pide **crear el primer usuario**: nombre, usuario y clave (mínimo 8 caracteres). Esa pantalla solo funciona mientras no haya usuarios.
+- Las claves se guardan con **scrypt** (`hotelweb/Clave.java`, con Bouncy Castle): N=65536, r=8, p=2, sal aleatoria de 16 bytes. En la base queda `scrypt$N$r$p$sal$hash`, nunca la clave.
+- Otras protecciones: la sesión cambia al ingresar, cookie `HttpOnly` y `SameSite=Lax`, token CSRF en todos los formularios, bloqueo de 5 minutos después de 5 intentos fallidos, y cabeceras de seguridad.
+- Todas las páginas piden sesión (`hotelweb/FiltroSesion.java`). Los productos nuevos guardan el `idUsuario` de quien los creó.
 
 ## Estructura
 
 ```
-pom.xml                      proyecto Maven web (genera hotel.war)
+pom.xml                          proyecto Maven web (genera hotel.war); compila src/mundo junto con hotelweb
+src/main/java/hotelweb/          servlets (uno por página), filtros, Clave (scrypt) y ayudas
 src/main/webapp/
-  index.jsp, clientes.jsp…   una página por pantalla
-  META-INF/context.xml       ruta /hotel en Tomcat
-  WEB-INF/web.xml            codificación UTF-8 y página de inicio
-  WEB-INF/partes/            partes que se repiten
-    head.jsp                 título, estilos y Bootstrap
-    barra.jsp                barra superior
-    menu.jsp                 menú lateral (marca la página actual)
-    eliminar.jsp             confirmación para eliminar
-    pie.jsp                  avisos y app.js
-  assets/                    estilo.css y app.js
+  META-INF/context.xml           ruta /hotel y cookies SameSite
+  WEB-INF/web.xml                UTF-8, filtros, sesión y páginas de error
+  WEB-INF/vistas/                las páginas JSP (solo se abren a través de su servlet)
+  WEB-INF/partes/                partes que se repiten (jsp:include)
+    head.jsp, barra.jsp, menu.jsp, eliminar.jsp, pie.jsp
+  assets/                        estilo.css y app.js
 ```
 
-## Los include
+## Cómo funciona una página
 
-Cada página arma su contenido con `jsp:include`. Por ejemplo, en `clientes.jsp`:
+Cada página es un servlet (`ClientesServlet`, `VentasServlet`...). `GET` trae los datos con las clases `Operaciones*` y abre su JSP; `POST` valida igual que el formulario de escritorio, guarda y vuelve a la página con un aviso. Los include de las páginas son:
 
 ```jsp
 <jsp:include page="/WEB-INF/partes/menu.jsp">

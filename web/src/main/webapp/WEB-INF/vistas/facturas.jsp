@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="hotelweb.Datos" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!doctype html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -38,34 +39,9 @@
                 <tr><th scope="col">Factura</th><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Venta</th><th scope="col" class="num">Total</th></tr>
               </thead>
               <tbody>
-                <tr data-detalle="FACTURA No. 2
-Fecha:   12/11/2026 11:00
-Cliente: Laura Martínez
-Pago:    Transferencia
-
-Detalle                   Cant.       Precio       Subtotal
-Cerveza nacional              6      $ 5.000       $ 30.000
-Chocolatina                   2      $ 2.200        $ 4.400
-
-Exento                                                  $ 0
-IVA 5%                                              $ 1.500
-IVA 19%                                               $ 836
-TOTAL                                              $ 36.736
-" tabindex="0"><td>2</td><td>12/11/2026 11:00</td><td>Laura Martínez</td><td>3</td><td class="num">$ 36.736</td></tr>
-                <tr data-detalle="FACTURA No. 1
-Fecha:   12/11/2026 09:00
-Cliente: Laura Martínez
-Pago:    Efectivo
-
-Detalle                   Cant.       Precio       Subtotal
-Agua 600 ml                   2      $ 2.500        $ 5.000
-Gaseosa 400 ml                1      $ 3.500        $ 3.500
-
-Exento                                              $ 5.000
-IVA 5%                                                  $ 0
-IVA 19%                                               $ 665
-TOTAL                                               $ 9.165
-" tabindex="0"><td>1</td><td>12/11/2026 09:00</td><td>Laura Martínez</td><td>1</td><td class="num">$ 9.165</td></tr>
+                <c:forEach var="f" items="${facturas}">
+                  <tr data-detalle="<c:out value='${f.detalle}'/>" tabindex="0"><td>${f.idFactura}</td><td>${Datos.fecha(f.fecha)}</td><td><c:out value="${f.cliente}"/></td><td><c:if test="${f.idVenta != 0}">${f.idVenta}</c:if></td><td class="num">${Datos.dinero(f.total)}</td></tr>
+                </c:forEach>
               </tbody>
             </table>
           </div>

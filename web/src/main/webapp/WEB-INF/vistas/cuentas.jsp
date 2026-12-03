@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="hotelweb.Datos" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!doctype html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -27,7 +28,7 @@
         <div class="card mb-4">
           <div class="card-header">
             <h2 class="h5 mb-0">Cuentas abiertas</h2>
-            <div class="fg-2 small">Elige una cuenta para ver su detalle. Los productos se cargan desde <a href="ventas.jsp">Ventas</a>.</div>
+            <div class="fg-2 small">Elige una cuenta para ver su detalle. Los productos se cargan desde <a href="ventas">Ventas</a>.</div>
           </div>
           <div class="table-responsive">
             <table class="table table-hover table-seleccionable align-middle text-nowrap" id="tablaCuentas">
@@ -35,7 +36,9 @@
                 <tr><th scope="col">Cuenta</th><th scope="col">Cliente</th><th scope="col">Habitación</th><th scope="col">Ingreso</th><th scope="col">Salida prevista</th><th scope="col" class="num">Noches</th><th scope="col" class="num">Consumos</th></tr>
               </thead>
               <tbody>
-                <tr data-cuenta="1" data-cliente="Laura Martínez" data-habitacion="101" data-lineas="[{&quot;nombre&quot;: &quot;Habitación (noches)&quot;, &quot;cant&quot;: 3, &quot;precio&quot;: 80000, &quot;iva&quot;: 19}, {&quot;nombre&quot;: &quot;Agua 600 ml&quot;, &quot;cant&quot;: 2, &quot;precio&quot;: 2500, &quot;iva&quot;: 0}, {&quot;nombre&quot;: &quot;Cerveza nacional&quot;, &quot;cant&quot;: 1, &quot;precio&quot;: 5000, &quot;iva&quot;: 5}]" tabindex="0"><td>1</td><td>Laura Martínez</td><td>101</td><td>11/11/2026 15:00</td><td>14/11/2026 12:00</td><td class="num">3</td><td class="num">$ 10.000</td></tr>
+                <c:forEach var="c" items="${cuentas}">
+                  <tr data-cuenta="${c.idCuenta}" data-cliente="<c:out value='${c.cliente}'/>" data-habitacion="<c:out value='${c.habitacion}'/>" data-total="${c.total.toBigInteger()}" data-lineas="<c:out value='${c.lineas}'/>" tabindex="0"><td>${c.idCuenta}</td><td><c:out value="${c.cliente}"/></td><td><c:out value="${c.habitacion}"/></td><td>${Datos.fecha(c.ingreso)}</td><td>${Datos.fecha(c.salida)}</td><td class="num">${c.noches}</td><td class="num">${Datos.dinero(c.consumos)}</td></tr>
+                </c:forEach>
               </tbody>
             </table>
           </div>
@@ -66,33 +69,38 @@
   </div>
 
   <dialog class="dialog" id="modalCheckout" aria-labelledby="tituloCheckout">
-    <div class="dialog-header">
-      <h1 class="dialog-title" id="tituloCheckout">Confirmar checkout</h1>
-      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
-    </div>
-    <div class="dialog-body">
-      <p id="checkoutTexto"></p>
-      <div class="form-field">
-        <label class="form-label" for="pago">Tipo de pago</label>
-        <select class="form-control" id="pago">
-          <option>Efectivo</option>
-          <option>Tarjeta</option>
-          <option>Transferencia</option>
-        </select>
+    <form method="post" action="cuentas" id="formCheckout">
+      <input type="hidden" name="_csrf" value="${csrf}">
+      <input type="hidden" name="accion" value="checkout">
+      <input type="hidden" name="id" id="checkoutId" value="">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="tituloCheckout">Confirmar checkout</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
       </div>
-      <input type="hidden" id="siguienteFactura" value="3">
-    </div>
-    <div class="dialog-footer"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="dialog">Cancelar</button> <button type="button" class="btn-solid theme-primary" id="confirmarCheckout">Cobrar y generar factura</button></div>
+      <div class="dialog-body">
+        <p id="checkoutTexto"></p>
+        <div class="form-field">
+          <label class="form-label" for="pago">Tipo de pago</label>
+          <select class="form-control" id="pago" name="pago">
+            <option>Efectivo</option>
+            <option>Tarjeta</option>
+            <option>Transferencia</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-footer"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="dialog">Cancelar</button> <button type="submit" class="btn-solid theme-primary" id="confirmarCheckout">Cobrar y generar factura</button></div>
+    </form>
   </dialog>
-  <dialog class="dialog" id="modalFactura" aria-labelledby="tituloFactura">
+  <dialog class="dialog" id="modalFactura" aria-labelledby="tituloFactura"<c:if test="${not empty sessionScope.facturaNueva}"> data-abrir="1"</c:if>>
     <div class="dialog-header">
       <h1 class="dialog-title" id="tituloFactura">Factura generada</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
     </div>
     <div class="dialog-body">
-      <pre class="factura" id="textoFactura"></pre>
+      <pre class="factura" id="textoFactura"><c:out value="${sessionScope.facturaNueva}"/></pre>
+      <c:remove var="facturaNueva" scope="session"/>
     </div>
-    <div class="dialog-footer"><a class="btn-outline theme-secondary" href="facturas.jsp">Ver historial</a> <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Cerrar</button></div>
+    <div class="dialog-footer"><a class="btn-outline theme-secondary" href="facturas">Ver historial</a> <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Cerrar</button></div>
   </dialog>
   <jsp:include page="/WEB-INF/partes/pie.jsp" />
 </body>

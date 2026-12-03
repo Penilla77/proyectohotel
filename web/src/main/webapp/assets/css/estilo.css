@@ -53,3 +53,6 @@ main h1 { font-weight: 600; letter-spacing: -.01em; }
 .badge.badge-outline.theme-warning { color: #7d520d; }
 .badge.badge-outline.theme-secondary { color: #505356; }
 .badge.badge-outline.theme-info { color: #2a5877; }
+.acceso { max-width: 28rem; }
+header.navbar .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
+header.navbar .btn-outline:hover { background-color: rgba(255, 255, 255, .15); }

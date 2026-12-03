@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="hotelweb.Datos" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!doctype html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -29,7 +30,9 @@
             <h2 class="h5 mb-0">Datos de la venta</h2>
           </div>
           <div class="card-body">
-            <form class="grid gap-4" id="formVenta" data-bs-validate novalidate>
+            <form class="grid gap-4" id="formVenta" method="post" action="ventas" data-bs-validate novalidate>
+              <input type="hidden" name="_csrf" value="${csrf}">
+              <input type="hidden" name="accion" value="guardar">
               <div class="alert theme-success g-col-12" id="bannerCuenta" role="status" hidden>
                 <p class="mb-0"><i class="bi bi-journal-text me-2" aria-hidden="true"></i><strong id="textoCuenta"></strong> Los productos se cargan a la cuenta y se cobran en el checkout.</p>
               </div>
@@ -37,11 +40,9 @@
                 <label class="form-label" for="cliente">Cliente *</label>
                 <select class="form-control" id="cliente" name="cliente" required>
                   <option value="">Elige un cliente…</option>
-                  <option value="1" data-cuenta="1" data-habitacion="101" data-consumos="[{&quot;nombre&quot;: &quot;Agua 600 ml&quot;, &quot;cant&quot;: 2, &quot;precio&quot;: 2500, &quot;iva&quot;: 0}, {&quot;nombre&quot;: &quot;Cerveza nacional&quot;, &quot;cant&quot;: 1, &quot;precio&quot;: 5000, &quot;iva&quot;: 5}]">1 - Laura Martínez</option>
-                  <option value="2">2 - Carlos Rojas</option>
-                  <option value="3">3 - Andrea Gómez</option>
-                  <option value="4">4 - Julián Pabón</option>
-                  <option value="5">5 - Sofía Contreras</option>
+                  <c:forEach var="c" items="${listaClientes}">
+                    <option value="${c.id}"<c:if test="${not empty cuentaDe[c.id]}"> data-cuenta="${cuentaDe[c.id].idCuenta}" data-habitacion="<c:out value='${habitacionDe[c.id]}'/>" data-consumos="<c:out value='${consumosDe[c.id]}'/>"</c:if>>${c.id} - <c:out value="${c.nombre} ${c.apellido}"/></option>
+                  </c:forEach>
                 </select>
                 <div class="invalid-feedback">Elige un cliente.</div>
               </div>
@@ -55,19 +56,16 @@
               </div>
               <div class="form-field g-col-12 sm:g-col-3">
                 <label class="form-label" for="fecha">Fecha *</label>
-                <input class="form-control" type="datetime-local" id="fecha" name="fecha" value="2026-11-12T21:00" required>
+                <input class="form-control" type="datetime-local" id="fecha" name="fecha" value="${ahora}" required>
                 <div class="invalid-feedback">La fecha no puede ser futura.</div>
               </div>
               <div class="form-field g-col-12 sm:g-col-6">
                 <label class="form-label" for="producto">Producto</label>
                 <select class="form-control" id="producto" name="producto">
                   <option value="">Elige un producto…</option>
-                  <option value="1" data-nombre="Agua 600 ml" data-precio="2500" data-iva="0" data-existencia="74">1 - Agua 600 ml - $ 2.500</option>
-                  <option value="2" data-nombre="Gaseosa 400 ml" data-precio="3500" data-iva="19" data-existencia="59">2 - Gaseosa 400 ml - $ 3.500</option>
-                  <option value="3" data-nombre="Papas fritas" data-precio="3000" data-iva="19" data-existencia="43">3 - Papas fritas - $ 3.000</option>
-                  <option value="4" data-nombre="Chocolatina" data-precio="2200" data-iva="19" data-existencia="48">4 - Chocolatina - $ 2.200</option>
-                  <option value="5" data-nombre="Jabón de baño" data-precio="2000" data-iva="19" data-existencia="30">5 - Jabón de baño - $ 2.000</option>
-                  <option value="6" data-nombre="Cerveza nacional" data-precio="5000" data-iva="5" data-existencia="34">6 - Cerveza nacional - $ 5.000</option>
+                  <c:forEach var="p" items="${productos}">
+                    <option value="${p.idProducto}" data-nombre="<c:out value='${p.descripcion}'/>" data-precio="${p.precioVenta.toBigInteger()}" data-iva="${p.iva}" data-existencia="${p.existencia}">${p.idProducto} - <c:out value="${p.descripcion}"/> - ${Datos.dinero(p.precioVenta)}</option>
+                  </c:forEach>
                 </select>
               </div>
               <div class="form-field g-col-6 sm:g-col-3">
@@ -119,9 +117,9 @@
                 <tr><th scope="col">Id</th><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Tipo de pago</th><th scope="col" class="num">Exento</th><th scope="col" class="num">IVA 5%</th><th scope="col" class="num">IVA 19%</th><th scope="col" class="num">Total</th></tr>
               </thead>
               <tbody>
-                <tr><td>1</td><td>12/11/2026 09:00</td><td>Laura Martínez</td><td>Efectivo</td><td class="num">$ 5.000</td><td class="num">$ 0</td><td class="num">$ 665</td><td class="num">$ 9.165</td></tr>
-                <tr><td>2</td><td>11/11/2026 18:00</td><td>Carlos Rojas</td><td>Tarjeta</td><td class="num">$ 10.000</td><td class="num">$ 0</td><td class="num">$ 1.140</td><td class="num">$ 17.140</td></tr>
-                <tr><td>3</td><td>12/11/2026 11:00</td><td>Laura Martínez</td><td>Transferencia</td><td class="num">$ 0</td><td class="num">$ 1.500</td><td class="num">$ 836</td><td class="num">$ 36.736</td></tr>
+                <c:forEach var="v" items="${ventas}">
+                  <tr><td>${v.idVenta}</td><td>${Datos.fecha(v.fecha)}</td><td><c:out value="${nombresCliente[v.idCliente]}"/></td><td><c:out value="${v.tipoPago}"/></td><td class="num">${Datos.dinero(v.exento)}</td><td class="num">${Datos.dinero(v.iva5)}</td><td class="num">${Datos.dinero(v.iva19)}</td><td class="num">${Datos.dinero(v.total)}</td></tr>
+                </c:forEach>
               </tbody>
             </table>
           </div>

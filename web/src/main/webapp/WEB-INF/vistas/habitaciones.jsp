@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="hotelweb.Datos" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!doctype html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -38,14 +39,9 @@
                 <tr><th scope="col">Id</th><th scope="col">Número</th><th scope="col">Estado</th><th scope="col">Tipo</th><th scope="col" class="num">Precio por noche</th><th scope="col">Capacidad</th><th scope="col">Cliente</th></tr>
               </thead>
               <tbody>
-                <tr data-fill="{&quot;numero&quot;: &quot;101&quot;, &quot;estado&quot;: &quot;Ocupada&quot;, &quot;tipo&quot;: &quot;Sencilla&quot;, &quot;precio&quot;: 80000, &quot;capacidad&quot;: &quot;1&quot;}" tabindex="0"><td>1</td><td>101</td><td><span class="badge badge-outline theme-danger">Ocupada</span></td><td>Sencilla</td><td class="num">$ 80.000</td><td>1</td><td>Laura Martínez</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;102&quot;, &quot;estado&quot;: &quot;Disponible&quot;, &quot;tipo&quot;: &quot;Sencilla&quot;, &quot;precio&quot;: 80000, &quot;capacidad&quot;: &quot;1&quot;}" tabindex="0"><td>2</td><td>102</td><td><span class="badge badge-outline theme-success">Disponible</span></td><td>Sencilla</td><td class="num">$ 80.000</td><td>1</td><td>-</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;103&quot;, &quot;estado&quot;: &quot;Reservada&quot;, &quot;tipo&quot;: &quot;Doble&quot;, &quot;precio&quot;: 120000, &quot;capacidad&quot;: &quot;2&quot;}" tabindex="0"><td>3</td><td>103</td><td><span class="badge badge-outline theme-warning">Reservada</span></td><td>Doble</td><td class="num">$ 120.000</td><td>2</td><td>Carlos Rojas</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;104&quot;, &quot;estado&quot;: &quot;Mantenimiento&quot;, &quot;tipo&quot;: &quot;Doble&quot;, &quot;precio&quot;: 120000, &quot;capacidad&quot;: &quot;2&quot;}" tabindex="0"><td>4</td><td>104</td><td><span class="badge badge-outline theme-secondary">Mantenimiento</span></td><td>Doble</td><td class="num">$ 120.000</td><td>2</td><td>-</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;201&quot;, &quot;estado&quot;: &quot;Disponible&quot;, &quot;tipo&quot;: &quot;Doble&quot;, &quot;precio&quot;: 130000, &quot;capacidad&quot;: &quot;3&quot;}" tabindex="0"><td>5</td><td>201</td><td><span class="badge badge-outline theme-success">Disponible</span></td><td>Doble</td><td class="num">$ 130.000</td><td>3</td><td>-</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;202&quot;, &quot;estado&quot;: &quot;Reservada&quot;, &quot;tipo&quot;: &quot;Familiar&quot;, &quot;precio&quot;: 180000, &quot;capacidad&quot;: &quot;4&quot;}" tabindex="0"><td>6</td><td>202</td><td><span class="badge badge-outline theme-warning">Reservada</span></td><td>Familiar</td><td class="num">$ 180.000</td><td>4</td><td>Andrea Gómez</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;203&quot;, &quot;estado&quot;: &quot;Disponible&quot;, &quot;tipo&quot;: &quot;Suite&quot;, &quot;precio&quot;: 250000, &quot;capacidad&quot;: &quot;2&quot;}" tabindex="0"><td>7</td><td>203</td><td><span class="badge badge-outline theme-success">Disponible</span></td><td>Suite</td><td class="num">$ 250.000</td><td>2</td><td>-</td></tr>
-                <tr data-fill="{&quot;numero&quot;: &quot;301&quot;, &quot;estado&quot;: &quot;Disponible&quot;, &quot;tipo&quot;: &quot;Suite&quot;, &quot;precio&quot;: 300000, &quot;capacidad&quot;: &quot;4&quot;}" tabindex="0"><td>8</td><td>301</td><td><span class="badge badge-outline theme-success">Disponible</span></td><td>Suite</td><td class="num">$ 300.000</td><td>4</td><td>-</td></tr>
+                <c:forEach var="h" items="${habitaciones}">
+                  <tr data-fill="<c:out value='${Datos.habitacionJson(h)}'/>" tabindex="0"><td>${h.id}</td><td><c:out value="${h.numero}"/></td><td><span class="badge badge-outline theme-${Datos.colorEstadoHabitacion(h.estado)}"><c:out value="${h.estado}"/></span></td><td><c:out value="${h.tipoHabitacion}"/></td><td class="num">${Datos.dinero(h.precioNoche)}</td><td>${h.capacidad}</td><td><c:out value="${clientes[h.idCliente]}"/></td></tr>
+                </c:forEach>
               </tbody>
             </table>
           </div>
@@ -60,7 +56,9 @@
       <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
     </div>
     <div class="drawer-body">
-      <form class="grid gap-4" id="formHabitacion" data-bs-validate novalidate>
+      <form class="grid gap-4" id="formHabitacion" method="post" action="habitaciones" data-bs-validate novalidate>
+        <input type="hidden" name="_csrf" value="${csrf}">
+        <input type="hidden" name="id" value="">
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="numero">Número *</label>
           <input type="text" class="form-control" id="numero" name="numero" required maxlength="6" autocomplete="off">
@@ -104,11 +102,13 @@
           </select>
           <div class="invalid-feedback">Elige una opción.</div>
         </div>
-        <div class="g-col-12 d-flex flex-wrap gap-2 justify-content-between pt-2"><button type="button" class="btn-outline theme-danger" data-eliminar data-solo-edicion hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button><span class="d-flex gap-2 ms-auto"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button><button type="submit" class="btn-solid theme-primary" data-accion="guardar" data-solo-nuevo>Guardar</button><button type="submit" class="btn-solid theme-primary" data-accion="modificar" data-solo-edicion hidden>Guardar cambios</button></span></div>
+        <div class="g-col-12 d-flex flex-wrap gap-2 justify-content-between pt-2"><button type="button" class="btn-outline theme-danger" data-eliminar data-solo-edicion hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button><span class="d-flex gap-2 ms-auto"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button><button type="submit" name="accion" value="guardar" class="btn-solid theme-primary" data-solo-nuevo>Guardar</button><button type="submit" name="accion" value="modificar" class="btn-solid theme-primary" data-solo-edicion hidden>Guardar cambios</button></span></div>
       </form>
     </div>
   </dialog>
-  <jsp:include page="/WEB-INF/partes/eliminar.jsp" />
+  <jsp:include page="/WEB-INF/partes/eliminar.jsp">
+    <jsp:param name="destino" value="habitaciones" />
+  </jsp:include>
   <jsp:include page="/WEB-INF/partes/pie.jsp" />
 </body>
 </html>

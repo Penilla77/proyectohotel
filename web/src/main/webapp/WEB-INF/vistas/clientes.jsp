@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="hotelweb.Datos" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!doctype html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -38,11 +39,9 @@
                 <tr><th scope="col">Id</th><th scope="col">Nombre</th><th scope="col">Apellido</th><th scope="col">Documento</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Dirección</th><th scope="col">Sexo</th></tr>
               </thead>
               <tbody>
-                <tr data-fill="{&quot;nombre&quot;: &quot;Laura&quot;, &quot;apellido&quot;: &quot;Martínez&quot;, &quot;documento&quot;: &quot;52345678&quot;, &quot;correo&quot;: &quot;laura.martinez@correo.com&quot;, &quot;telefono&quot;: &quot;3001234567&quot;, &quot;direccion&quot;: &quot;Calle 10 #5-20, Cúcuta&quot;, &quot;sexo&quot;: &quot;Femenino&quot;}" tabindex="0"><td>1</td><td>Laura</td><td>Martínez</td><td>52345678</td><td>laura.martinez@correo.com</td><td>3001234567</td><td>Calle 10 #5-20, Cúcuta</td><td>Femenino</td></tr>
-                <tr data-fill="{&quot;nombre&quot;: &quot;Carlos&quot;, &quot;apellido&quot;: &quot;Rojas&quot;, &quot;documento&quot;: &quot;88123456&quot;, &quot;correo&quot;: &quot;carlos.rojas@correo.com&quot;, &quot;telefono&quot;: &quot;3109876543&quot;, &quot;direccion&quot;: &quot;Av. 4 #12-30, Cúcuta&quot;, &quot;sexo&quot;: &quot;Masculino&quot;}" tabindex="0"><td>2</td><td>Carlos</td><td>Rojas</td><td>88123456</td><td>carlos.rojas@correo.com</td><td>3109876543</td><td>Av. 4 #12-30, Cúcuta</td><td>Masculino</td></tr>
-                <tr data-fill="{&quot;nombre&quot;: &quot;Andrea&quot;, &quot;apellido&quot;: &quot;Gómez&quot;, &quot;documento&quot;: &quot;60234891&quot;, &quot;correo&quot;: &quot;andrea.gomez@correo.com&quot;, &quot;telefono&quot;: &quot;3157654321&quot;, &quot;direccion&quot;: &quot;Carrera 7 #8-15, Pamplona&quot;, &quot;sexo&quot;: &quot;Femenino&quot;}" tabindex="0"><td>3</td><td>Andrea</td><td>Gómez</td><td>60234891</td><td>andrea.gomez@correo.com</td><td>3157654321</td><td>Carrera 7 #8-15, Pamplona</td><td>Femenino</td></tr>
-                <tr data-fill="{&quot;nombre&quot;: &quot;Julián&quot;, &quot;apellido&quot;: &quot;Pabón&quot;, &quot;documento&quot;: &quot;13456789&quot;, &quot;correo&quot;: &quot;julian.pabon@correo.com&quot;, &quot;telefono&quot;: &quot;3201112233&quot;, &quot;direccion&quot;: &quot;Calle 3 #2-10, Ocaña&quot;, &quot;sexo&quot;: &quot;Masculino&quot;}" tabindex="0"><td>4</td><td>Julián</td><td>Pabón</td><td>13456789</td><td>julian.pabon@correo.com</td><td>3201112233</td><td>Calle 3 #2-10, Ocaña</td><td>Masculino</td></tr>
-                <tr data-fill="{&quot;nombre&quot;: &quot;Sofía&quot;, &quot;apellido&quot;: &quot;Contreras&quot;, &quot;documento&quot;: &quot;37890123&quot;, &quot;correo&quot;: &quot;sofia.contreras@correo.com&quot;, &quot;telefono&quot;: &quot;3014445566&quot;, &quot;direccion&quot;: &quot;Av. 0 #20-45, Cúcuta&quot;, &quot;sexo&quot;: &quot;Femenino&quot;}" tabindex="0"><td>5</td><td>Sofía</td><td>Contreras</td><td>37890123</td><td>sofia.contreras@correo.com</td><td>3014445566</td><td>Av. 0 #20-45, Cúcuta</td><td>Femenino</td></tr>
+                <c:forEach var="c" items="${clientes}">
+                  <tr data-fill="<c:out value='${Datos.clienteJson(c)}'/>" tabindex="0"><td>${c.id}</td><td><c:out value="${c.nombre}"/></td><td><c:out value="${c.apellido}"/></td><td>${c.documento}</td><td><c:out value="${c.correo}"/></td><td><c:out value="${c.telefono}"/></td><td><c:out value="${c.direccion}"/></td><td><c:out value="${c.sexo}"/></td></tr>
+                </c:forEach>
               </tbody>
             </table>
           </div>
@@ -57,7 +56,9 @@
       <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
     </div>
     <div class="drawer-body">
-      <form class="grid gap-4" id="formCliente" data-bs-validate novalidate>
+      <form class="grid gap-4" id="formCliente" method="post" action="clientes" data-bs-validate novalidate>
+        <input type="hidden" name="_csrf" value="${csrf}">
+        <input type="hidden" name="id" value="">
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="nombre">Nombre *</label>
           <input type="text" class="form-control" id="nombre" name="nombre" required maxlength="40" autocomplete="off">
@@ -70,12 +71,12 @@
         </div>
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="documento">Documento *</label>
-          <input type="text" class="form-control" id="documento" name="documento" required inputmode="numeric" pattern="[0-9]{5,10}" maxlength="10">
-          <div class="invalid-feedback">Solo números, entre 5 y 10 dígitos.</div>
+          <input type="text" class="form-control" id="documento" name="documento" required inputmode="numeric" pattern="[0-9]{5,9}" maxlength="9">
+          <div class="invalid-feedback">Solo números, entre 5 y 9 dígitos.</div>
         </div>
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="correo">Correo *</label>
-          <input type="email" class="form-control" id="correo" name="correo" required >
+          <input type="email" class="form-control" id="correo" name="correo" required maxlength="100">
           <div class="invalid-feedback">Escribe un correo válido.</div>
         </div>
         <div class="form-field g-col-12 sm:g-col-6">
@@ -98,11 +99,13 @@
           <input type="text" class="form-control" id="direccion" name="direccion" required maxlength="80">
           <div class="invalid-feedback">Este campo es obligatorio.</div>
         </div>
-        <div class="g-col-12 d-flex flex-wrap gap-2 justify-content-between pt-2"><button type="button" class="btn-outline theme-danger" data-eliminar data-solo-edicion hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button><span class="d-flex gap-2 ms-auto"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button><button type="submit" class="btn-solid theme-primary" data-accion="guardar" data-solo-nuevo>Guardar</button><button type="submit" class="btn-solid theme-primary" data-accion="modificar" data-solo-edicion hidden>Guardar cambios</button></span></div>
+        <div class="g-col-12 d-flex flex-wrap gap-2 justify-content-between pt-2"><button type="button" class="btn-outline theme-danger" data-eliminar data-solo-edicion hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button><span class="d-flex gap-2 ms-auto"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button><button type="submit" name="accion" value="guardar" class="btn-solid theme-primary" data-solo-nuevo>Guardar</button><button type="submit" name="accion" value="modificar" class="btn-solid theme-primary" data-solo-edicion hidden>Guardar cambios</button></span></div>
       </form>
     </div>
   </dialog>
-  <jsp:include page="/WEB-INF/partes/eliminar.jsp" />
+  <jsp:include page="/WEB-INF/partes/eliminar.jsp">
+    <jsp:param name="destino" value="clientes" />
+  </jsp:include>
   <jsp:include page="/WEB-INF/partes/pie.jsp" />
 </body>
 </html>

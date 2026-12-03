@@ -1,4 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="hotelweb.Datos" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!doctype html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -38,9 +39,9 @@
                 <tr><th scope="col">Id</th><th scope="col">Cliente</th><th scope="col">Habitación</th><th scope="col">Entrada</th><th scope="col">Salida</th><th scope="col">Tipo</th><th scope="col">Estado</th></tr>
               </thead>
               <tbody>
-                <tr data-fill="{&quot;cliente&quot;: &quot;2&quot;, &quot;habitacion&quot;: &quot;3&quot;, &quot;entrada&quot;: &quot;2026-11-14T14:00&quot;, &quot;salida&quot;: &quot;2026-11-16T12:00&quot;, &quot;tipo&quot;: &quot;AIRBNB&quot;, &quot;estado&quot;: &quot;CONFIRMADA&quot;}" tabindex="0"><td>1</td><td>Carlos Rojas</td><td>103</td><td>14/11/2026 14:00</td><td>16/11/2026 12:00</td><td>AIRBNB</td><td><span class="badge badge-outline theme-success">CONFIRMADA</span></td></tr>
-                <tr data-fill="{&quot;cliente&quot;: &quot;3&quot;, &quot;habitacion&quot;: &quot;6&quot;, &quot;entrada&quot;: &quot;2026-11-17T14:00&quot;, &quot;salida&quot;: &quot;2026-11-20T12:00&quot;, &quot;tipo&quot;: &quot;OTRO&quot;, &quot;estado&quot;: &quot;PENDIENTE&quot;}" tabindex="0"><td>2</td><td>Andrea Gómez</td><td>202</td><td>17/11/2026 14:00</td><td>20/11/2026 12:00</td><td>OTRO</td><td><span class="badge badge-outline theme-warning">PENDIENTE</span></td></tr>
-                <tr data-fill="{&quot;cliente&quot;: &quot;5&quot;, &quot;habitacion&quot;: &quot;5&quot;, &quot;entrada&quot;: &quot;2026-11-06T14:00&quot;, &quot;salida&quot;: &quot;2026-11-09T12:00&quot;, &quot;tipo&quot;: &quot;OTRO&quot;, &quot;estado&quot;: &quot;FINALIZADA&quot;}" tabindex="0"><td>3</td><td>Sofía Contreras</td><td>201</td><td>06/11/2026 14:00</td><td>09/11/2026 12:00</td><td>OTRO</td><td><span class="badge badge-outline theme-info">FINALIZADA</span></td></tr>
+                <c:forEach var="r" items="${reservas}">
+                  <tr data-fill="<c:out value='${Datos.reservaJson(r)}'/>" tabindex="0"><td>${r.idReserva}</td><td><c:out value="${nombresCliente[r.idCliente]}"/></td><td><c:out value="${numerosHabitacion[r.idHabitacion]}"/></td><td>${Datos.fecha(r.fechaEntrada)}</td><td>${Datos.fecha(r.fechaSalida)}</td><td><c:out value="${r.tipoReserva}"/></td><td><span class="badge badge-outline theme-${Datos.colorReserva(r.estado)}"><c:out value="${r.estado}"/></span></td></tr>
+                </c:forEach>
               </tbody>
             </table>
           </div>
@@ -55,16 +56,16 @@
       <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
     </div>
     <div class="drawer-body">
-      <form class="grid gap-4" id="formReserva" data-bs-validate novalidate>
+      <form class="grid gap-4" id="formReserva" method="post" action="reservas" data-bs-validate novalidate>
+        <input type="hidden" name="_csrf" value="${csrf}">
+        <input type="hidden" name="id" value="">
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="cliente">Cliente *</label>
           <select class="form-control" id="cliente" name="cliente" required>
             <option value="">Elige un cliente…</option>
-            <option value="1">1 - Laura Martínez</option>
-            <option value="2">2 - Carlos Rojas</option>
-            <option value="3">3 - Andrea Gómez</option>
-            <option value="4">4 - Julián Pabón</option>
-            <option value="5">5 - Sofía Contreras</option>
+            <c:forEach var="c" items="${listaClientes}">
+              <option value="${c.id}">${c.id} - <c:out value="${c.nombre} ${c.apellido}"/></option>
+            </c:forEach>
           </select>
           <div class="invalid-feedback">Elige una opción.</div>
         </div>
@@ -72,25 +73,20 @@
           <label class="form-label" for="habitacion">Habitación *</label>
           <select class="form-control" id="habitacion" name="habitacion" required>
             <option value="">Elige una habitación…</option>
-            <option value="1">1 - 101 (Sencilla)</option>
-            <option value="2">2 - 102 (Sencilla)</option>
-            <option value="3">3 - 103 (Doble)</option>
-            <option value="4">4 - 104 (Doble)</option>
-            <option value="5">5 - 201 (Doble)</option>
-            <option value="6">6 - 202 (Familiar)</option>
-            <option value="7">7 - 203 (Suite)</option>
-            <option value="8">8 - 301 (Suite)</option>
+            <c:forEach var="h" items="${listaHabitaciones}">
+              <option value="${h.id}">${h.id} - <c:out value="${h.numero}"/> (<c:out value="${h.tipoHabitacion}"/>)</option>
+            </c:forEach>
           </select>
           <div class="invalid-feedback">Elige una opción.</div>
         </div>
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="entrada">Entrada *</label>
-          <input type="datetime-local" class="form-control" id="entrada" name="entrada" required >
+          <input type="datetime-local" class="form-control" id="entrada" name="entrada" required>
           <div class="invalid-feedback">Este campo es obligatorio.</div>
         </div>
         <div class="form-field g-col-12 sm:g-col-6">
           <label class="form-label" for="salida">Salida *</label>
-          <input type="datetime-local" class="form-control" id="salida" name="salida" required >
+          <input type="datetime-local" class="form-control" id="salida" name="salida" required>
           <div class="invalid-feedback">La salida debe ser después de la entrada.</div>
         </div>
         <div class="form-field g-col-12 sm:g-col-6">
@@ -111,11 +107,13 @@
           </select>
           <div class="invalid-feedback">Elige una opción.</div>
         </div>
-        <div class="g-col-12 d-flex flex-wrap gap-2 justify-content-between pt-2"><button type="button" class="btn-outline theme-danger" data-eliminar data-solo-edicion hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button><span class="d-flex gap-2 ms-auto"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button><button type="submit" class="btn-solid theme-primary" data-accion="guardar" data-solo-nuevo>Guardar</button><button type="submit" class="btn-solid theme-primary" data-accion="modificar" data-solo-edicion hidden>Guardar cambios</button></span></div>
+        <div class="g-col-12 d-flex flex-wrap gap-2 justify-content-between pt-2"><button type="button" class="btn-outline theme-danger" data-eliminar data-solo-edicion hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button><span class="d-flex gap-2 ms-auto"><button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button><button type="submit" name="accion" value="guardar" class="btn-solid theme-primary" data-solo-nuevo>Guardar</button><button type="submit" name="accion" value="modificar" class="btn-solid theme-primary" data-solo-edicion hidden>Guardar cambios</button></span></div>
       </form>
     </div>
   </dialog>
-  <jsp:include page="/WEB-INF/partes/eliminar.jsp" />
+  <jsp:include page="/WEB-INF/partes/eliminar.jsp">
+    <jsp:param name="destino" value="reservas" />
+  </jsp:include>
   <jsp:include page="/WEB-INF/partes/pie.jsp" />
 </body>
 </html>

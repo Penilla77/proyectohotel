@@ -157,6 +157,18 @@ CREATE TABLE factura (
     CONSTRAINT fk_factura_venta FOREIGN KEY (idVenta) REFERENCES venta (idVenta) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- Usuario del sistema web (login). La clave se guarda cifrada con scrypt; el primer usuario se crea desde la pagina web.
+CREATE TABLE usuario (
+    idUsuario BIGINT       NOT NULL AUTO_INCREMENT,
+    usuario   VARCHAR(40)  NOT NULL,
+    nombre    VARCHAR(80)  NOT NULL,
+    claveHash VARCHAR(200) NOT NULL,
+    activo    TINYINT(1)   NOT NULL DEFAULT 1,
+    createdAt DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (idUsuario),
+    UNIQUE KEY uq_usuario_usuario (usuario)
+) ENGINE=InnoDB;
+
 -- Datos iniciales (antes estaban en DatosIniciales.java). Las fechas se calculan a partir del dia en que se ejecuta el script.
 SET @hoy = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00');
 
