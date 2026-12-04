@@ -25,56 +25,45 @@
           </div>
           <div class="btn-toolbar mb-2 md:mb-0 gap-2"><a class="btn-solid theme-primary" href="checkin"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Nuevo check-in</a><a class="btn-outline theme-secondary" href="ventas"><i class="bi bi-cart me-1" aria-hidden="true"></i>Nueva venta</a></div>
         </div>
-        <div class="grid gap-4 mb-4">
-          <div class="g-col-6 lg:g-col-3">
-            <div class="card h-100">
-              <div class="card-body">
-                <div class="fg-2 small text-uppercase">Habitaciones libres</div>
-                <div class="h2 mb-0">${libres}</div>
-              </div>
-            </div>
+        <section class="resumen mb-4" aria-label="Resumen">
+          <div class="resumen-item resumen-success">
+            <div class="resumen-nombre">Habitaciones libres</div>
+            <div class="resumen-valor">${libres}</div>
           </div>
-          <div class="g-col-6 lg:g-col-3">
-            <div class="card h-100">
-              <div class="card-body">
-                <div class="fg-2 small text-uppercase">Habitaciones ocupadas</div>
-                <div class="h2 mb-0">${ocupadas}</div>
-              </div>
-            </div>
+          <div class="resumen-item resumen-danger">
+            <div class="resumen-nombre">Habitaciones ocupadas</div>
+            <div class="resumen-valor">${ocupadas}</div>
           </div>
-          <div class="g-col-6 lg:g-col-3">
-            <div class="card h-100">
-              <div class="card-body">
-                <div class="fg-2 small text-uppercase">Reservas vigentes</div>
-                <div class="h2 mb-0">${reservasVigentes}</div>
-              </div>
-            </div>
+          <div class="resumen-item resumen-warning">
+            <div class="resumen-nombre">Reservas vigentes</div>
+            <div class="resumen-valor">${reservasVigentes}</div>
           </div>
-          <div class="g-col-6 lg:g-col-3">
-            <div class="card h-100">
-              <div class="card-body">
-                <div class="fg-2 small text-uppercase">Ventas de hoy</div>
-                <div class="h2 mb-0">${Datos.dinero(ventasHoy)}</div>
-              </div>
-            </div>
+          <div class="resumen-item resumen-primary">
+            <div class="resumen-nombre">Ventas de hoy</div>
+            <div class="resumen-valor">${Datos.dinero(ventasHoy)}</div>
           </div>
-        </div>
+        </section>
         <div class="card mb-4">
-          <div class="card-header">
+          <div class="card-header d-flex flex-row justify-content-between align-items-center flex-wrap gap-2">
             <h2 class="h5 mb-0">Mapa de habitaciones</h2>
+            <ul class="leyenda list-unstyled mb-0" aria-label="Colores por estado">
+              <li class="leyenda-success"><i class="bi bi-check-circle" aria-hidden="true"></i>Disponible</li>
+              <li class="leyenda-danger"><i class="bi bi-person-fill" aria-hidden="true"></i>Ocupada</li>
+              <li class="leyenda-warning"><i class="bi bi-bookmark-star" aria-hidden="true"></i>Reservada</li>
+              <li class="leyenda-secondary"><i class="bi bi-tools" aria-hidden="true"></i>Mantenimiento</li>
+            </ul>
           </div>
           <div class="card-body">
-            <div class="grid gap-3">
+            <div class="mapa">
               <c:forEach var="h" items="${habitaciones}">
-                <div class="g-col-6 sm:g-col-4 xl:g-col-3">
-                  <div class="card h-100">
-                    <div class="card-body">
-                      <div class="h4 mb-1"><c:out value="${h.numero}"/></div>
-                      <div class="fg-2 small mb-2"><c:out value="${h.tipoHabitacion}"/> · ${Datos.dinero(h.precioNoche)}</div>
-                      <span class="badge badge-outline theme-${Datos.colorEstadoHabitacion(h.estado)}"><c:out value="${h.estado}"/></span>
-                      <c:if test="${h.idCliente != 0}"><div class="small mt-1"><c:out value="${clientes[h.idCliente]}"/></div></c:if>
-                    </div>
+                <div class="hab hab-${Datos.colorEstadoHabitacion(h.estado)}">
+                  <div class="hab-cabecera">
+                    <span class="hab-numero"><c:out value="${h.numero}"/></span>
+                    <i class="bi ${Datos.iconoEstadoHabitacion(h.estado)}" aria-hidden="true"></i>
                   </div>
+                  <div class="hab-estado"><c:out value="${h.estado}"/></div>
+                  <div class="hab-detalle"><c:out value="${h.tipoHabitacion}"/> · ${Datos.dinero(h.precioNoche)}</div>
+                  <c:if test="${h.idCliente != 0}"><div class="hab-cliente"><i class="bi bi-person me-1" aria-hidden="true"></i><c:out value="${clientes[h.idCliente]}"/></div></c:if>
                 </div>
               </c:forEach>
             </div>

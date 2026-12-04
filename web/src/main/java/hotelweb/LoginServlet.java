@@ -20,7 +20,7 @@ public class LoginServlet extends PaginaServlet {
     @Override
     protected void get(HttpServletRequest req, HttpServletResponse resp) throws Exception {
         if (Web.usuario(req) != null) {
-            resp.sendRedirect("panel");
+            resp.sendRedirect(Web.inicio(Web.usuario(req)));
             return;
         }
         if (OperacionesUsuario.contar() == 0) {
@@ -65,7 +65,7 @@ public class LoginServlet extends PaginaServlet {
         HttpSession sesion = req.getSession();
         sesion.setAttribute("usuario", u.sinClave());
         sesion.setAttribute("csrf", Web.nuevoToken());
-        resp.sendRedirect("panel");
+        resp.sendRedirect(Web.inicio(u));
     }
 
     private static boolean bloqueado(String llave) {

@@ -16,7 +16,7 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
     el.setAttribute('role', 'alert');
     el.setAttribute('aria-live', 'assertive');
     el.setAttribute('aria-atomic', 'true');
-    el.innerHTML = '<div class="toast-header"><strong class="me-auto">Hotel</strong>' +
+    el.innerHTML = '<div class="toast-header"><strong class="me-auto">Hotel Cañaveral</strong>' +
       '<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button></div>' +
       '<div class="toast-body"></div>';
     el.querySelector('.toast-body').textContent = texto;
@@ -30,6 +30,18 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
   document.querySelectorAll('[data-aviso]').forEach(function (el) {
     aviso(el.textContent, el.dataset.tipo);
     el.remove();
+  });
+
+  /* ---------- Clave: mostrar u ocultar ---------- */
+  document.querySelectorAll('.caja .ver').forEach(function (boton) {
+    var campo = boton.parentElement.querySelector('input');
+    var icono = boton.querySelector('i');
+    boton.addEventListener('click', function () {
+      var oculta = campo.type === 'password';
+      campo.type = oculta ? 'text' : 'password';
+      icono.className = oculta ? 'bi bi-eye-slash' : 'bi bi-eye';
+      boton.setAttribute('aria-label', oculta ? 'Ocultar clave' : 'Mostrar clave');
+    });
   });
 
   /* ---------- Tablas: buscar ---------- */
@@ -120,6 +132,22 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
         formEliminar.submit();
       });
     }
+  }
+
+  /* ---------- Usuarios: el cliente solo se elige para el tipo "Cliente" ---------- */
+  var selRol = document.getElementById('rol');
+  var campoCliente = document.getElementById('campoCliente');
+  if (selRol && campoCliente) {
+    var selCliente = document.getElementById('cliente');
+    function mostrarCliente() {
+      var esCliente = selRol.value === 'CLIENTE';
+      campoCliente.hidden = !esCliente;
+      selCliente.required = esCliente;
+      if (!esCliente) { selCliente.value = ''; }
+    }
+    selRol.addEventListener('change', mostrarCliente);
+    selRol.form.addEventListener('hotel:vaciado', function () { setTimeout(mostrarCliente, 0); });
+    mostrarCliente();
   }
 
   /* ---------- Check-in: noches y reserva ---------- */
@@ -332,3 +360,49 @@ import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.b
     mostrarReporte();
   }
 });
+
+/* Un formulario se envía una sola vez: un doble clic o Enter + clic mandaba dos POST y el segundo fallaba por el token CSRF. */
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (e.defaultPrevented) { return; }
+  if (form.dataset.enviado) { e.preventDefault(); return; }
+  form.dataset.enviado = '1';
+  setTimeout(function () { delete form.dataset.enviado; }, 4000);
+});
+
+/* Requisitos de la clave en vivo. Es solo ayuda: el servidor (PoliticaClave.java) vuelve a revisar todo. */
+(function () {
+  var REGLAS = [
+    { texto: 'Entre 10 y 128 caracteres', ok: function (c) { return c.length >= 10 && c.length <= 128; } },
+    { texto: 'Una mayúscula', ok: function (c) { return /\p{Lu}/u.test(c); } },
+    { texto: 'Una minúscula', ok: function (c) { return /\p{Ll}/u.test(c); } },
+    { texto: 'Un número', ok: function (c) { return /\d/.test(c); } },
+    { texto: 'Un símbolo, por ejemplo # ! ? . -', ok: function (c) { return /[^\p{L}\d]/u.test(c); } },
+    { texto: 'Sin espacios al inicio ni al final', ok: function (c) { return c === c.trim(); } },
+    { texto: 'No contiene el usuario', ok: function (c, u) { return u.length < 3 || c.toLowerCase().indexOf(u.toLowerCase()) < 0; } }
+  ];
+  document.querySelectorAll('[data-requisitos]').forEach(function (lista) {
+    var form = lista.closest('form');
+    var clave = form.querySelector('#clave');
+    var usuario = form.querySelector('#usuario');
+    var obligatoria = clave.required || form.querySelector('[data-solo-nuevo]') !== null;
+    lista.innerHTML = REGLAS.map(function (r) { return '<li><i class="bi bi-circle" aria-hidden="true"></i>' + r.texto + '</li>'; }).join('');
+    var items = lista.querySelectorAll('li');
+    function pintar() {
+      var c = clave.value, u = usuario ? usuario.value : '';
+      var todas = true;
+      REGLAS.forEach(function (r, i) {
+        var bien = c !== '' && r.ok(c, u);
+        if (!bien) { todas = false; }
+        items[i].classList.toggle('cumple', bien);
+        items[i].querySelector('i').className = 'bi ' + (bien ? 'bi-check-circle-fill' : 'bi-circle');
+      });
+      /* Al editar un usuario la clave puede quedar vacía (no se cambia); si escribe algo, debe cumplir */
+      clave.setCustomValidity(c === '' || todas ? '' : 'La clave no cumple los requisitos.');
+    }
+    clave.addEventListener('input', pintar);
+    if (usuario) { usuario.addEventListener('input', pintar); }
+    form.addEventListener('reset', function () { setTimeout(pintar, 0); });
+    pintar();
+  });
+})();

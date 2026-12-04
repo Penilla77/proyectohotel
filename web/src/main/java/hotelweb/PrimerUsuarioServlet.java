@@ -33,8 +33,8 @@ public class PrimerUsuarioServlet extends PaginaServlet {
             error = "El usuario debe tener entre 3 y 40 letras, números, punto, guion o guion bajo.";
         } else if (nombre.length() < 2 || nombre.length() > 80) {
             error = "El nombre debe tener entre 2 y 80 caracteres.";
-        } else if (clave.length() < 8 || clave.length() > 128) {
-            error = "La clave debe tener entre 8 y 128 caracteres.";
+        } else if (PoliticaClave.error(clave, usuario) != null) {
+            error = PoliticaClave.error(clave, usuario);
         } else if (!clave.equals(repetida)) {
             error = "Las dos claves no son iguales.";
         }

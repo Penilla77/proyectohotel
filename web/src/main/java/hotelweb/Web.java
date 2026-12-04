@@ -25,6 +25,11 @@ public class Web {
         return (Usuario) req.getSession(false).getAttribute("usuario");
     }
 
+    // Pagina a la que va cada usuario al entrar
+    public static String inicio(Usuario u) {
+        return u.isCliente() ? "mi-cuenta" : "panel";
+    }
+
     public static String texto(HttpServletRequest req, String nombre) {
         String valor = req.getParameter(nombre);
         return valor == null ? "" : valor.trim();

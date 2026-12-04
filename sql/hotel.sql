@@ -157,16 +157,22 @@ CREATE TABLE factura (
     CONSTRAINT fk_factura_venta FOREIGN KEY (idVenta) REFERENCES venta (idVenta) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- Usuario del sistema web (login). La clave se guarda cifrada con scrypt; el primer usuario se crea desde la pagina web.
+-- Usuario del sistema web (login). La clave se guarda cifrada con scrypt; el primer usuario (ADMIN) se crea desde la pagina web.
+-- rol: ADMIN (todo, incluida la pantalla de usuarios), EMPLEADO (todo menos usuarios) o CLIENTE (solo ve sus reservas y gastos).
+-- idCliente: solo para los usuarios CLIENTE, es el cliente cuyos datos puede ver.
 CREATE TABLE usuario (
     idUsuario BIGINT       NOT NULL AUTO_INCREMENT,
     usuario   VARCHAR(40)  NOT NULL,
     nombre    VARCHAR(80)  NOT NULL,
     claveHash VARCHAR(200) NOT NULL,
+    rol       VARCHAR(10)  NOT NULL DEFAULT 'ADMIN',
+    idCliente INT          NULL,
     activo    TINYINT(1)   NOT NULL DEFAULT 1,
     createdAt DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (idUsuario),
-    UNIQUE KEY uq_usuario_usuario (usuario)
+    UNIQUE KEY uq_usuario_usuario (usuario),
+    UNIQUE KEY uq_usuario_cliente (idCliente),
+    CONSTRAINT fk_usuario_cliente FOREIGN KEY (idCliente) REFERENCES cliente (id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Datos iniciales (antes estaban en DatosIniciales.java). Las fechas se calculan a partir del dia en que se ejecuta el script.

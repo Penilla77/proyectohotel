@@ -89,7 +89,6 @@
                     </includes>
                     <excludes>
                         <exclude>mundo/Principal.java</exclude>
-                        <exclude>mundo/TestConexion.java</exclude>
                     </excludes>
                 </configuration>
             </plugin>

@@ -47,6 +47,19 @@ public class Datos {
         return iva == 0 ? "Exento" : iva + "%";
     }
 
+    public static String iconoEstadoHabitacion(String estado) {
+        switch (estado) {
+            case "Disponible":
+                return "bi-check-circle";
+            case "Ocupada":
+                return "bi-person-fill";
+            case "Reservada":
+                return "bi-bookmark-star";
+            default:
+                return "bi-tools";
+        }
+    }
+
     public static String colorEstadoHabitacion(String estado) {
         switch (estado) {
             case "Disponible":
@@ -58,6 +71,11 @@ public class Datos {
             default:
                 return "secondary";
         }
+    }
+
+    public static String usuarioJson(Usuario u) {
+        return Web.objeto("id", u.getIdUsuario(), "nombre", u.getNombre(), "usuario", u.getUsuario(), "rol", u.getRol(),
+                "cliente", u.getIdCliente() == 0 ? "" : u.getIdCliente(), "activo", u.isActivo() ? "1" : "0");
     }
 
     public static String clienteJson(Cliente c) {

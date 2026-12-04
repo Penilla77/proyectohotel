@@ -1,11 +1,20 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <div class="sidebar border border-end md:col-3 lg:col-2 p-0 bg-1" data-bs-theme="dark">
   <dialog class="md:drawer drawer-end bg-1" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
     <div class="drawer-header">
-      <h5 class="drawer-title" id="sidebarMenuLabel">Hotel</h5>
+      <h5 class="drawer-title" id="sidebarMenuLabel">Hotel Cañaveral</h5>
       <button type="button" class="btn-close" data-bs-dismiss="drawer" data-bs-target="#sidebarMenu" aria-label="Cerrar"></button>
     </div>
     <nav class="drawer-body md:d-flex flex-column p-0 lg:pt-3 overflow-y-auto" aria-label="Menú principal">
+      <c:choose>
+        <c:when test="${sessionScope.usuario.cliente}">
+      <h6 class="sidebar-heading px-3 mt-2 mb-1 fg-2 text-uppercase"><span>Mi cuenta</span></h6>
+      <ul class="nav flex-column">
+        <li class="nav-item"><a class="nav-link d-flex align-items-center gap-2 ${param.activo == 'mi-cuenta' ? 'active' : ''}" ${param.activo == 'mi-cuenta' ? 'aria-current="page"' : ''} href="mi-cuenta"><i class="bi bi-person-badge" aria-hidden="true"></i>Mis reservas y gastos</a></li>
+      </ul>
+        </c:when>
+        <c:otherwise>
       <h6 class="sidebar-heading px-3 mt-2 mb-1 fg-2 text-uppercase"><span>Inicio</span></h6>
       <ul class="nav flex-column">
         <li class="nav-item"><a class="nav-link d-flex align-items-center gap-2 ${param.activo == 'index' ? 'active' : ''}" ${param.activo == 'index' ? 'aria-current="page"' : ''} href="panel"><i class="bi bi-house" aria-hidden="true"></i>Panel</a></li>
@@ -32,6 +41,14 @@
       <ul class="nav flex-column">
         <li class="nav-item"><a class="nav-link d-flex align-items-center gap-2 ${param.activo == 'reportes' ? 'active' : ''}" ${param.activo == 'reportes' ? 'aria-current="page"' : ''} href="reportes"><i class="bi bi-bar-chart" aria-hidden="true"></i>Reportes</a></li>
       </ul>
+      <c:if test="${sessionScope.usuario.admin}">
+        <h6 class="sidebar-heading px-3 mt-4 mb-1 fg-2 text-uppercase"><span>Administración</span></h6>
+        <ul class="nav flex-column">
+          <li class="nav-item"><a class="nav-link d-flex align-items-center gap-2 ${param.activo == 'usuarios' ? 'active' : ''}" ${param.activo == 'usuarios' ? 'aria-current="page"' : ''} href="usuarios"><i class="bi bi-person-gear" aria-hidden="true"></i>Usuarios</a></li>
+        </ul>
+      </c:if>
+        </c:otherwise>
+      </c:choose>
     </nav>
   </dialog>
 </div>
