@@ -223,6 +223,17 @@ INSERT INTO producto (idProducto, codigo, descripcion, precioVenta, precioCompra
 INSERT INTO producto (idProducto, codigo, descripcion, precioVenta, precioCompra, iva, existencia, idUsuario, codCategoria, vencimiento) VALUES
 (7, 'HAB', 'Habitación (noches)', 0, 0, 19, 0, 0, 5, '2099-12-31');
 
+-- Mas productos de la tienda del hotel (datos de ejemplo)
+INSERT INTO producto (idProducto, codigo, descripcion, precioVenta, precioCompra, iva, existencia, idUsuario, codCategoria, vencimiento) VALUES
+(8,  'P007', 'Jugo de naranja 350 ml', 3000, 1400, 19, 40, 0, 1, CURDATE() + INTERVAL 150 DAY),
+(9,  'P008', 'Agua con gas 600 ml',     3000, 1400,  0, 36, 0, 1, CURDATE() + INTERVAL 300 DAY),
+(10, 'P009', 'Galletas de avena',       2500, 1100, 19, 52, 0, 2, CURDATE() + INTERVAL 160 DAY),
+(11, 'P010', 'Maní salado',             2800, 1300, 19, 45, 0, 2, CURDATE() + INTERVAL 220 DAY),
+(12, 'P011', 'Shampoo individual',      1800,  800, 19, 60, 0, 3, CURDATE() + INTERVAL 800 DAY),
+(13, 'P012', 'Cepillo dental',          3500, 1600, 19, 25, 0, 3, CURDATE() + INTERVAL 900 DAY),
+(14, 'P013', 'Cerveza importada',       7500, 3800,  5, 30, 0, 4, CURDATE() + INTERVAL 240 DAY),
+(15, 'P014', 'Vino tinto 750 ml',      45000,28000, 19, 12, 0, 4, CURDATE() + INTERVAL 700 DAY);
+
 INSERT INTO venta (idVenta, fecha, total, iva5, iva19, exento, tipoPago, idCliente) VALUES
 (1, TIMESTAMP(DATE(@hoy), '09:00:00'),                       9165,     0,  665,  5000, 'Efectivo',      1),
 (2, TIMESTAMP(DATE(@hoy - INTERVAL 1 DAY), '18:00:00'),     17140,     0, 1140, 10000, 'Tarjeta',       2),
